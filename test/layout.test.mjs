@@ -446,6 +446,9 @@ for (const shape of ['cycle', 'hierarchy', 'process', 'list', 'pyramid', 'radial
   const box = (id) => { const n = L.nodes.get(id) || L.groups.get(id); return n && (L.nodes.get(id) ? { x: n.x, y: n.y, w: n.w, h: n.h } : { x: n.x + n.w / 2, y: n.y + n.h / 2, w: n.w, h: n.h }); };
   let geo = timelineGeometry(L.timelines.find((tl) => tl.kind === 'ruler'), box);
   check(geo && geo.at < ga.y && geo.marks.map((m) => m.label).join(' ') === '2000 2005 2010 2020', 'parallèle : règle au-dessus avec les dates (' + (geo && geo.marks.map((m) => m.label).join(' ')) + ')');
+  const stems = geo ? geo.stems : [];
+  check(stems.length === 6 && !stems.some((s) => s.id === a4.id), 'parallèle : un pointillé par scène datée, aucun pour la scène sans date');
+  check(stems.every((s) => Math.abs(s.p - x({ id: s.id })) < 1 && s.to > geo.at), 'parallèle : chaque pointillé descend de la règle jusqu’à sa case');
   t.settings.timeScale = 'scale';
   L = await computeLayout(t, measure, {});
   check(overlaps(L).length === 0, 'parallèle (échelle) : chevauchements');

@@ -3,6 +3,9 @@
 Each update is named **week.number**: `3.2` is the 2nd update of week 3.
 Weeks are 7-day periods counted from the day Schémo was created (week 1 = October 29 to November 4, 2026).
 
+## 6.1 (2026-12-04)
+- **Parallel timeline**: a dotted line now runs from each dated scene up to its date on the ruler, in the scene's color and always behind the boxes, so you can see which year each scene belongs to. Scenes without a date have no line. It replaces the light lines that ran down from each date.
+
 ## 5.1 (2026-11-26)
 - **Android version** for phones and tablets: `Schemo.apk`, made from the same code as the Windows version and with the same number.
   - Files go through Android's file picker (open, save, export PNG, SVG and PDF).

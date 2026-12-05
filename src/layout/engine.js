@@ -747,8 +747,8 @@ function parallelArrange(C, scope, free, sizes, inner, sizeNodes) {
       y += innerH;
     }
   });
-  // la règle du temps : au-dessus des bandes, avec de fines lignes qui les traversent (draw.timelineGeometry)
-  if (all.length) A.timeline = { kind: 'ruler', lanes: [...lanes], scale, columns, bb: { x: 0, y: 0, w: W, h: ruler } };
+  // la règle du temps : au-dessus des bandes ; chaque scène datée y est reliée par un pointillé (draw.timelineGeometry)
+  if (all.length) A.timeline = { kind: 'ruler', lanes: [...lanes], scale, columns, dated: all.filter((id) => dateOf(id)), bb: { x: 0, y: 0, w: W, h: ruler } };
   for (const e of C.scopeEdges.get(scope) || []) A.hints.set(e.id, { kind: 'curve' });
   return A;
 }

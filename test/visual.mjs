@@ -2,6 +2,8 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
 const { _electron } = require('playwright-core');
 const outDir = process.argv[2] || 'test/shots';
@@ -10,7 +12,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const app = await _electron.launch({
   executablePath: require('electron'),
   args: [path.resolve('.'), '--no-sandbox', '--disable-gpu'],
-  env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', SCHEMO_USER_DATA: fs.mkdtempSync('/tmp/schemo-test-') },
+  env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', SCHEMO_USER_DATA: fs.mkdtempSync(path.join(os.tmpdir(), 'schemo-test-')) },
 });
 const page = await app.firstWindow();
 const errors = [];
@@ -33,7 +35,7 @@ if (only === 'examples') {
     await shot(String(i + 1).padStart(2, '0'));
   }
 } else {
-  const mod = await import(path.resolve(only));
+  const mod = await import(pathToFileURL(path.resolve(only)).href);
   await mod.default(page, shot);
 }
 console.log(errors.length ? errors.join('\n') : 'aucune erreur console');

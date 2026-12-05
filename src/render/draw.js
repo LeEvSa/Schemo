@@ -133,7 +133,9 @@ export function timelineGeometry(tl, boxOf) {
       const b = boxOf(tl.scale.ref);
       if (b) marks = graduations({ scale: tl.scale }, [{ m: { k: tl.scale.k } }], [b.x], left, right);
     }
-    return { kind: 'ruler', at, left, right, bottom, marks };
+    // un pointillé de chaque scène datée jusqu'à la règle (il finit au centre de la case, qui le cache)
+    const stems = (tl.dated || []).map((id) => { const s = boxOf(id); return s && { id, p: r2(s.x), to: r2(s.y) }; }).filter(Boolean);
+    return { kind: 'ruler', at, left, right, bottom, marks, stems };
   }
   if (tl.kind === 'rings') {
     const c = boxOf(tl.center);
@@ -231,12 +233,13 @@ function graduations(tl, marks, along, start, end) {
 export function drawTimeline(parent, geo, colors, dotOf) {
   if (geo.kind === 'ruler') {
     el('line', { x1: geo.left, y1: geo.at, x2: geo.right, y2: geo.at, stroke: colors.line, 'stroke-width': 2, 'stroke-linecap': 'round' }, parent);
+    for (const s of geo.stems || []) el('line', { x1: s.p, y1: geo.at, x2: s.p, y2: s.to, stroke: dotOf(s.id), 'stroke-width': 1.5, 'stroke-opacity': 0.75, 'stroke-dasharray': '3 4' }, parent);
     for (const m of geo.marks) {
-      el('line', { x1: m.p, y1: geo.at, x2: m.p, y2: geo.bottom, stroke: colors.line, 'stroke-width': 1.2, 'stroke-opacity': 0.25, 'stroke-dasharray': '4 5' }, parent);
       el('line', { x1: m.p, y1: geo.at - 5, x2: m.p, y2: geo.at + 5, stroke: colors.line, 'stroke-width': 2 }, parent);
       const lab = el('text', { x: m.p, y: geo.at - 10, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 650, fill: colors.text }, parent);
       lab.textContent = m.label;
     }
+    for (const s of geo.stems || []) el('circle', { cx: s.p, cy: geo.at, r: 3.5, fill: dotOf(s.id), stroke: colors.bg, 'stroke-width': 1 }, parent);
     return;
   }
   if (geo.kind === 'rings') {
