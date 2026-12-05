@@ -176,6 +176,9 @@ for (const shape of ['cycle', 'hierarchy', 'process', 'list', 'pyramid', 'radial
   check(parseSpan('100 av. J.-C. à 100').start < 0 && parseSpan('100 av. J.-C. à 100').end > 0, 'période de part et d\'autre de l\'an 1');
   check(parseSpan('de 14h à 16h').start < parseSpan('de 14h à 16h').end && parseSpan('de 14h à 16h').end < 1, 'période d\'heures');
   check(Math.floor(parseSpan('15 mars 2026 de 9h à 11h').start) === K(2026, 3, 15), 'heures d\'une journée');
+  const P = (t) => parseSpan(t).start;
+  check(P('An 2') < P('été An 2') && P('été An 2') < P('An 3') && P('juin an 2') === P('été An 2') && P('15 juin an 2') > P('juin an 2'), 'saison / mois de l’an 2 : entre l’an 2 et l’an 3');
+  check(P('T2 an 3') > P('An 3') && P('summer year 2') === P('été an 2') && P('juin de l’année 3') > P('An 3') && P('mai de l\'an 2000') > P('2000'), 'année annoncée par un mot (an, année, year)');
   check(parseSpan('Jour 3 à 5').start < parseSpan('Jour 4').start && parseSpan('Jour 3 à 5').end > parseSpan('Jour 4').start, 'jours');
   // ce qui ne doit surtout pas devenir une période
   for (const one of ['2026-03', '2026-03-15', '2000-10', 'mars 2026', '1967', '15 mars 2026', 'T1 2026', '500 av. J.-C.', 'Sept. 2026', '2026-03-15 14:30']) check(parseSpan(one) && parseSpan(one).end === null, `date simple : « ${one} » : ${JSON.stringify(parseSpan(one))}`);

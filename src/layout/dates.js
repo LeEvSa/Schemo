@@ -54,21 +54,26 @@ function read(text) {
     if (mo >= 1 && mo <= 12) { c.m = mo; c.d = da; return c; }
   }
   const yearIn = (str) => { const n = /-?\d{3,6}/.exec(str); return n ? year(+n[0]) : null; };
+  // une année annoncée par un mot (été an 2, juin de l'année 3, summer year 2) : prise telle quelle, même petite
+  const ym = /\b(?:an|annee|year)\s+(-?\d+)\b/.exec(s);
+  const marked = ym ? year(+ym[1]) : null;
+  const rest = ym ? s.replace(ym[0], ' ') : s;
   // T1 2026, Q3 2026
   m = /\b[tq]([1-4])\b/.exec(s);
-  if (m) { c.m = (+m[1] - 1) * 3 + 1; c.lastM = +m[1] * 3; c.y = yearIn(s.replace(m[0], ' ')); return c; }
+  if (m) { c.m = (+m[1] - 1) * 3 + 1; c.lastM = +m[1] * 3; c.y = marked ?? yearIn(s.replace(m[0], ' ')); return c; }
   const words = s.match(/[a-z]+/g) || [];
   // printemps 2026, été 2026
   const season = words.map((w) => SEASONS[w]).find(Boolean);
-  if (season) { c.m = season; c.lastM = season + 2; c.y = yearIn(s); return c; }
+  if (season) { c.m = season; c.lastM = season + 2; c.y = marked ?? yearIn(s); return c; }
   // 15 mars 2026, 1er mai 2026, March 15, 2026, sept. 2026
   const month = words.map((w) => MONTHS[w]).find(Boolean);
   if (month) {
-    const nums = (s.match(/\d+/g) || []).map(Number);
+    const nums = (rest.match(/\d+/g) || []).map(Number);
     const y = nums.find((n) => n > 31);
     const d = nums.find((n) => n >= 1 && n <= 31);
     c.m = month;
-    if (y !== undefined) c.y = year(y < 100 ? 1900 + y : y); // mai 68
+    if (marked !== null) c.y = marked;
+    else if (y !== undefined) c.y = year(y < 100 ? 1900 + y : y); // mai 68
     if (d !== undefined) c.d = d;
     return c;
   }

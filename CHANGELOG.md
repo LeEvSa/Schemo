@@ -3,6 +3,9 @@
 Each update is named **week.number**: `3.2` is the 2nd update of week 3.
 Weeks are 7-day periods counted from the day Schémo was created (week 1 = October 29 to November 4, 2026).
 
+## 6.2 (2026-12-04)
+- **Dates in invented years**: `summer year 2`, `June year 2`, `June 15 year 2` or `Q2 year 3` (in French `été an 2`, `juin de l'année 3`) now sort inside that year. Before, the season or month was read without its year and the scene went before Year 1.
+
 ## 6.1 (2026-12-04)
 - **Parallel timeline**: a dotted line now runs from each dated scene up to its date on the ruler, in the scene's color and always behind the boxes, so you can see which year each scene belongs to. Scenes without a date have no line. It replaces the light lines that ran down from each date.
 
